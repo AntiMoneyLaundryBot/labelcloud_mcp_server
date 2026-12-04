@@ -105,7 +105,7 @@ describe("#193 tools/list", () => {
         "network",
         "tag",
       ]);
-      assert.strictEqual(tool.inputSchema.properties.network?.enum?.length, 65);
+      assert.strictEqual(tool.inputSchema.properties.network?.enum?.length, 66);
     }
     assert.deepStrictEqual(byName.get("add_address_tag")?.annotations, {
       readOnlyHint: false,
