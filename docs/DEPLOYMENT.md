@@ -48,17 +48,17 @@ operator-owned (`origin/main` and prod Jenkins jobs are operator-owned per stand
 The implementor opens the `dev`→`main` PR and drafts the release; the operator, or the TL on
 the operator's explicit go, merges and publishes the tag.
 
-**Prod trigger for v2.2.0 (and any later release): push the release tag, then run
+**Prod trigger for v2.5.0 (and any later release): push the release tag, then run
 `Prod-App/labelcloud-mcp` with `run-prod`. That is the only trigger. Never also publish a GitHub
 release for the same tag** (that would start a second, duplicate Prod-App build).
 
-**Prod post-deploy check (v2.2.0):** after the `run-prod` build, from outside the host, confirm
-the running MCP reports **version `2.2.0`** and lists **24 tools**:
+**Prod post-deploy check (v2.5.0):** after the `run-prod` build, from outside the host, confirm
+the running MCP reports **version `2.5.0`** and lists **24 tools**:
 
 ```bash
 curl -s http://162.55.129.53:9180/mcp -X POST \
   -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"post-deploy","version":"0"}}}'   # → serverInfo.version "2.2.0"
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"post-deploy","version":"0"}}}'   # → serverInfo.version "2.5.0"
 curl -s http://162.55.129.53:9180/mcp -X POST \
   -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'                                     # → 24 tools
@@ -165,6 +165,8 @@ Two items are documented here but intentionally not implemented in #180:
 docker-compose -f /root/docker-compose/labelcloud-mcp/docker-compose.yaml down
 ```
 
+To roll back to the previous release, redeploy tag v2.4.0.
+
 The 1.x systemd unit (see below) is the control: it is untouched by this work and keeps
 running throughout, so a rollback of the new HTTP deployment does not affect it.
 
@@ -262,6 +264,9 @@ breaks the three tools that read through the v1 GET (`search_addresses`, `get_au
 `add_address_tag` / `remove_address_tag` / the v1 GET `tags`. Without them the incident tools return
 the backend's 404. The live acceptance harness is `test/live/mcp-incidents-ac.test.ts` (dev only,
 not part of `npm test`; see its header).
+
+`create_incident` / `update_incident` accept the nullable `traceSniffingThresholdUsd` (Peppermint #625, implements #622, `v2.5.0`;
+number 1..1,000,000, null = LabelSniffer global default; update: omit = unchanged, null = clear). It needs backend B (#622) on the target API.
 
 ## Node version
 

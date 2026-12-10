@@ -2248,6 +2248,13 @@
                         "description": "Explicit tag incident.<slug>.<yyyymmdd>; its date part must equal incidentDate. Generated from name when absent.",
                         "pattern": "^incident\\.[a-z0-9_]+\\.[0-9]{8}$",
                         "maxLength": 128
+                    },
+                    "traceSniffingThresholdUsd": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": 1,
+                        "maximum": 1000000,
+                        "description": "Trace sniffing threshold in USD (number, 1 to 1,000,000, at most 2 decimals). Empty (null) = the LabelSniffer global default. Omit or null on create = empty."
                     }
                 },
                 "required": [
@@ -2273,6 +2280,13 @@
                     },
                     "isPublicInfo": {
                         "type": "boolean"
+                    },
+                    "traceSniffingThresholdUsd": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": 1,
+                        "maximum": 1000000,
+                        "description": "Trace sniffing threshold in USD (number, 1 to 1,000,000, at most 2 decimals). Empty (null) = the LabelSniffer global default. On update: omit = unchanged, null = clear."
                     }
                 }
             }
