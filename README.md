@@ -1,11 +1,11 @@
 <!--
-  Documented at origin/dev 74022f461a6c56cea36883a2b459bf57b47a343d (labelcloud_mcp_server, package version 2.2.0).
+  Documented at origin/dev 74022f461a6c56cea36883a2b459bf57b47a343d (labelcloud_mcp_server, package version 2.5.0).
   Tool parameters are derived from docs/blacklist-api-endpoints.json through the rules in
   src/openapi-to-mcp.ts:187-307 and the per-tool settings in src/tool-config.ts.
   Backend references point to blacklist-service-backend origin/dev 893fd5a8a5cc60294846a0c7865f7371a8cb1832.
 -->
 
-# Label Cloud MCP server (v2.2.0)
+# Label Cloud MCP server (v2.5.0)
 
 An MCP server that exposes the AMLBot Label Cloud API (`blacklist-service-backend`) as **24 tools**: address labels,
 LabelSniffer flags and propagation trees, address tags, entities, incidents and reference data
@@ -143,7 +143,7 @@ This server keeps no state and owns no storage. Each tool's effect on storage is
 - routes, permissions, request/response shapes: `blacklist-service-backend/docs/API.md`
 - tables, keys, writers/readers, retention: `blacklist-service-backend/docs/DATA-CONTRACTS.md`
   (labels §2.1, change log §2.2, entities §2.5, tags §2.6, incidents §2.7, request log §2.8 — every MCP call is
-  logged there with user agent `labelcloud-mcp/2.2.0`, `src/index.ts:95`).
+  logged there with user agent `labelcloud-mcp/2.5.0`, `src/index.ts:95`).
 
 Keep `docs/blacklist-api-endpoints.json` in step with the backend: tool schemas come from it, not from the live
 backend. Known differences at the SHAs above: `search_entities.name` is required here but optional in the backend;
@@ -159,7 +159,7 @@ backend. Known differences at the SHAs above: `search_entities.name` is required
 ## UNVERIFIED
 - The tool list and schemas were derived by reading the generator and the snapshot, not by calling `tools/list` on a
   running instance.
-- Whether the deployed prod image is v2.2.0.
+- Whether the deployed prod image is v2.5.0.
 
 ## Sources
 Repo `labelcloud_mcp_server`, origin/dev `74022f461a6c56cea36883a2b459bf57b47a343d`: `src/index.ts`,

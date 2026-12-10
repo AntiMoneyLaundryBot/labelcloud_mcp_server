@@ -22,14 +22,14 @@ const pkg = createRequire(import.meta.url)("../../package.json") as { version: s
  * logged, never put in the evidence file. The `before` hook is the guard; ANY failure stops
  * every write:
  *   (a) MCP_TEST_URL is exactly the Dev-App URL and LC_API_URL exactly the dev API;
- *   (b) the dev MCP reports serverInfo.version === 2.2.0 (== package.json) and lists exactly 24
+ *   (b) the dev MCP reports serverInfo.version === 2.5.0 (== package.json) and lists exactly 24
  *       tools. Today's dev MCP is v2.1.0 / 16 tools: this suite then FAILS before any write.
  *
  * It FAILS (never skips) on a missing URL / key file. Evidence: workdone/285-evidence/mcp-incidents-ac.json.
  */
 
 const DEV_API_URL = "https://api-blacklist.amlbot.rocks";
-const EXPECTED_VERSION = "2.2.0";
+const EXPECTED_VERSION = "2.5.0";
 const EXPECTED_TOOLS = 24;
 const INCIDENT_DATE = "2026-11-06";
 const MAX_PAGES = 500;
@@ -197,7 +197,7 @@ before(async () => {
   assert.match(nonce, /^[0-9a-f]{6}$/, "AC285_NONCE must be 6 lowercase hex characters");
   assert.strictEqual(pkg.version, EXPECTED_VERSION, `package.json version must be ${EXPECTED_VERSION}`);
 
-  // Refuse to run (fail world: dev MCP v2.1.0 / 16 tools) unless the dev MCP is v2.2.0 with 24 tools.
+  // Refuse to run (fail world: dev MCP v2.1.0 / 16 tools) unless the dev MCP is v2.5.0 with 24 tools.
   const init = await mcpRpc(
     "initialize",
     { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "ac285-guard", version: "0" } },
