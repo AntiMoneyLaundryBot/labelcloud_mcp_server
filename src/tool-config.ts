@@ -36,6 +36,23 @@ export interface ToolConfig {
 const LABEL_SNIFFER_NAMING =
   "LabelSniffer (a.k.a. auto-tracer, a.k.a. auto-label-propagation)";
 
+/** #622 D9: the per-incident Trace sniffing threshold (create_incident / update_incident). Must carry
+ * LABEL_SNIFFER_NAMING, the range, the null/omit semantics and the LabelSniffer behaviour. */
+const TRACE_SNIFFING_THRESHOLD_NOTE =
+  "**Trace sniffing threshold (`traceSniffingThresholdUsd`):** optional JSON number (not a string), 1 to 1,000,000 inclusive, at most 2 decimals; outside the range, a string or more decimals gives API error 400. " +
+  "It is the minimum USD value an outflow must carry for " +
+  LABEL_SNIFFER_NAMING +
+  " to label its receiver, and it replaces the global dust floor for outflows linked to this incident. Empty (null) = the global default, currently 1000 USD. " +
+  "An outflow is linked when its sender, or an address traced from the incident's addresses (the sender's root origin), is a member of the incident. An outflow exactly equal to the threshold is followed. " +
+  "If several incidents apply, the lowest threshold set wins; incidents without a threshold do not take part, so a threshold above 1000 raises the floor. " +
+  "Only ACTIVE incidents count; deleted ones are ignored. It applies to private incidents of your organisation too. " +
+  "A change is normally picked up within 10 minutes without a restart; earlier skipped outflows are not re-checked. If Label Cloud cannot be read, the last values stay in force. " +
+  "Set it lower to catch smaller outflows, or higher to ignore more dust; a lower threshold on another linked incident still wins.";
+
+/** One-line note for the read tools. */
+const TRACE_SNIFFING_THRESHOLD_READ_NOTE =
+  "The incident object always includes `traceSniffingThresholdUsd` (number or null).";
+
 export const toolConfigs: ToolConfig[] = [
   // === Address Blacklist Operations ===
   {
@@ -199,20 +216,22 @@ export const toolConfigs: ToolConfig[] = [
     operationId: "IncidentsController_create",
     name: "create_incident",
     description:
-      "Create an incident: a named event (e.g. a hack) whose tag can be put on many addresses with add_address_tag. Required: `name` and `incidentDate` (YYYY-MM-DD). Optional: `isPublicInfo` (default false), `description`, `reference`, `tag`. Returns the incident including its `id` (UUID; pass it as `incidentId` to get_incident / update_incident / delete_incident / get_incident_addresses) and its `tag`.\n\n" +
+      "Create an incident: a named event (e.g. a hack) whose tag can be put on many addresses with add_address_tag. Required: `name` and `incidentDate` (YYYY-MM-DD). Optional: `isPublicInfo` (default false), `description`, `reference`, `tag`, `traceSniffingThresholdUsd`. Returns the incident including its `id` (UUID; pass it as `incidentId` to get_incident / update_incident / delete_incident / get_incident_addresses) and its `tag`.\n\n" +
       "**Tag:** omit `tag` to have it generated as `incident.<slug>.<yyyymmdd>`. An explicit `tag` must match `^[a-z0-9_]+(\\.[a-z0-9_]+)*$`, be at most 128 characters, and its date part must equal `incidentDate` written as yyyymmdd; otherwise API error 400 and nothing is stored. The tag is immutable (settable on create only) and is never reused: a duplicate, including the tag of a DELETED incident, gives API error 409.\n\n" +
       "**Public vs private:** `isPublicInfo: true` needs a `write_address_global` key (otherwise API error 403). A private incident is visible to your organization only. Unknown fields give API error 400.\n\n" +
       "**Membership:** to put an address on the incident, call add_address_tag with the incident's exact `tag`. Incident tags are copied by " +
       LABEL_SNIFFER_NAMING +
       " onto the addresses it labels. " +
-      "LabelSniffer carries only public incidents and private incidents owned by the org `amlbot`.",
+      "LabelSniffer carries only public incidents and private incidents owned by the org `amlbot`.\n\n" +
+      TRACE_SNIFFING_THRESHOLD_NOTE +
+      " On create, omit it or pass null for empty.",
     include: true,
   },
   {
     operationId: "IncidentsController_show",
     name: "get_incident",
     description:
-      "Get one incident by `incidentId`, its UUID (the `id` returned by create_incident, search_incidents or get_incident_by_tag). Returns {id, name, tag, organization, isPublicInfo, description, incidentDate, reference, status, createdAt, updatedAt, createdBy}. API error 404 when it does not exist or is not visible to your key.",
+      "Get one incident by `incidentId`, its UUID (the `id` returned by create_incident, search_incidents or get_incident_by_tag). Returns {id, name, tag, organization, isPublicInfo, description, incidentDate, reference, status, createdAt, updatedAt, createdBy, traceSniffingThresholdUsd}. " + TRACE_SNIFFING_THRESHOLD_READ_NOTE + " API error 404 when it does not exist or is not visible to your key.",
     include: true,
   },
   {
@@ -226,14 +245,16 @@ export const toolConfigs: ToolConfig[] = [
     operationId: "IncidentsController_search",
     name: "search_incidents",
     description:
-      "List incidents visible to your key. Optional filters: `name`, `status` (ONE of ACTIVE or DELETED, default ACTIVE), `isPublicInfo`. `limit` is 1-100 (default 50). Returns `{items, nextCursor}`. Pages may be short or even empty before the end of the list: ALWAYS pass `nextCursor` back as `cursor` until it is null, and only then treat the list as complete.",
+      "List incidents visible to your key. Optional filters: `name`, `status` (ONE of ACTIVE or DELETED, default ACTIVE), `isPublicInfo`. `limit` is 1-100 (default 50). Returns `{items, nextCursor}`. Pages may be short or even empty before the end of the list: ALWAYS pass `nextCursor` back as `cursor` until it is null, and only then treat the list as complete. Every item always includes `traceSniffingThresholdUsd` (number or null).",
     include: true,
   },
   {
     operationId: "IncidentsController_update",
     name: "update_incident",
     description:
-      "Partially update an incident, identified by `incidentId` (the UUID `id` returned by create_incident / search_incidents): send only the fields to change among `name`, `description`, `reference`, `isPublicInfo`; omitted fields stay as they are. The `tag` is immutable and is not an input of this tool. Changing `incidentDate` returns API error 400, because the tag carries the date. Making an incident public needs a `write_address_global` key (API error 403 otherwise). API error 404 when it does not exist or is not visible.",
+      "Partially update an incident, identified by `incidentId` (the UUID `id` returned by create_incident / search_incidents): send only the fields to change among `name`, `description`, `reference`, `isPublicInfo`, `traceSniffingThresholdUsd`; omitted fields stay as they are. The `tag` is immutable and is not an input of this tool. Changing `incidentDate` returns API error 400, because the tag carries the date. Making an incident public needs a `write_address_global` key (API error 403 otherwise). API error 404 when it does not exist or is not visible.\n\n" +
+      TRACE_SNIFFING_THRESHOLD_NOTE +
+      " On update, omit it = unchanged; pass null to clear it.",
     include: true,
     omitArgs: ["tag"],
   },

@@ -66,6 +66,7 @@ interface OpenAPISchema {
   type: string;
   properties?: Record<string, {
     type: string;
+    nullable?: boolean;
     description?: string;
     enum?: string[];
     items?: { type: string; enum?: string[] };
@@ -85,7 +86,7 @@ interface OpenAPISpec {
 export interface MCPToolInputSchema {
   type: "object";
   properties: Record<string, {
-    type: string;
+    type: string | string[];
     description?: string;
     enum?: string[];
     items?: { type: string; enum?: string[] };
@@ -257,7 +258,8 @@ function buildInputSchema(
 
         const exposedName = alias ?? propName;
         properties[exposedName] = {
-          type: propSchema.type,
+          // OpenAPI 3.0 `nullable: true` -> JSON Schema type list, so a client can send null (e.g. to clear a field).
+          type: propSchema.nullable ? [propSchema.type, "null"] : propSchema.type,
           description: getEnhancedDescription(exposedName, propSchema.description),
         };
 
